@@ -1,0 +1,36 @@
+package com.cursosant.cursosant.weather.model
+
+import com.cursosant.cursosant.common.entities.City
+import com.cursosant.cursosant.common.entities.WeatherCity
+import com.cursosant.cursosant.common.model.CityDao
+import com.cursosant.cursosant.common.model.WeatherCityDao
+import com.cursosant.cursosant.common.model.WeatherDao
+import com.cursosant.cursosant.common.utils.FormatUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class LocalDatabase(
+    private val cityDao: CityDao,
+    private val weatherDao: WeatherDao,
+    private val weatherCityDao: WeatherCityDao,
+    private val utils: FormatUtils) {
+
+    suspend fun getAllCities(onResult: (List<City>) -> Unit) = withContext(Dispatchers.IO) {
+        onResult(cityDao.getAllCities())
+    }
+
+    suspend fun addWeatherAndCity(weatherCity: WeatherCity, onResult: (Boolean) -> Unit) =
+        withContext(Dispatchers.IO) {
+            val city = utils.weatherCityToCity(weatherCity)
+            val weather = utils.weatherCityToWeather(weatherCity)
+            /*val result = cityDao.addCity(city)
+            val tempResult = weatherDao.addWeather(weather)*/
+            val result = weatherCityDao.addCityAndWeather(city, weather)
+            onResult(result > 0)
+        }
+
+    suspend fun getWeatherCityByCityId(cityId: Long, onResult: (WeatherCity?) -> Unit) =
+        withContext(Dispatchers.IO) {
+            onResult(weatherDao.getWeatherCityByCityId(cityId))
+        }
+}
